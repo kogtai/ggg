@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Block Puzzle</title>
+
+<style>
+
+body{
+background:#222;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+#board{
+display:grid;
+grid-template-columns:repeat(10,40px);
+grid-template-rows:repeat(10,40px);
+gap:2px;
+justify-content:center;
+margin-top:20px;
+}
+
+.cell{
+width:40px;
+height:40px;
+background:#333;
+}
+
+.filled{
+background:#00c8ff;
+}
+
+#blocks{
+margin-top:20px;
+}
+
+.block{
+display:inline-block;
+padding:10px;
+margin:10px;
+background:#444;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Block Puzzle</h1>
+<h2 id="score">Score: 0</h2>
+
+<div id="board"></div>
+
+<div id="blocks"></div>
+
+<script>
+
+const boardSize=10
+let board=[]
+let score=0
+let selectedBlock=null
+
+const shapes=[
+[[1,1,1]],
+[[1],[1],[1]],
+[[1,1],[1,1]],
+[[1,0],[1,1]],
+[[0,1],[1,1]]
+]
+
+// 盤面作成
+const boardDiv=document.getElementById("board")
+
+for(let y=0;y<boardSize;y++){
+board[y]=[]
+for(let x=0;x<boardSize;x++){
+
+let cell=document.createElement("div")
+cell.className="cell"
+cell.dataset.x=x
+cell.dataset.y=y
+
+cell.onclick=()=>placeBlock(x,y)
+
+boardDiv.appendChild(cell)
+
+board[y][x]=0
+}
+}
+
+// ブロック生成
+function generateBlocks(){
+
+const blocksDiv=document.getElementById("blocks")
+blocksDiv.innerHTML=""
+
+for(let i=0;i<3;i++){
+
+let shape=shapes[Math.floor(Math.random()*shapes.length)]
+
+let b=document.createElement("div")
+b.className="block"
+b.innerText="BLOCK"
+
+b.onclick=()=>{
+selectedBlock=shape
+}
+
+blocksDiv.appendChild(b)
+
+}
+
+}
+
+generateBlocks()
+
+// ブロック配置
+function placeBlock(x,y){
+
+if(!selectedBlock)return
+
+let shape=selectedBlock
+
+for(let dy=0;dy<shape.length;dy++){
+for(let dx=0;dx<shape[dy].length;dx++){
+
+if(shape[dy][dx]){
+
+let nx=x+dx
+let ny=y+dy
+
+if(nx>=boardSize||ny>=boardSize)return
+if(board[ny][nx])return
+
+}
+}
+}
+
+// 置く
+for(let dy=0;dy<shape.length;dy++){
+for(let dx=0;dx<shape[dy].length;dx++){
+
+if(shape[dy][dx]){
+
+let nx=x+dx
+let ny=y+dy
+
+board[ny][nx]=1
+
+let cell=document.querySelector(`[data-x='${nx}'][data-y='${ny}']`)
+cell.classList.add("filled")
+
+}
+}
+}
+
+clearLines()
+
+selectedBlock=null
+generateBlocks()
+
+}
+
+// ライン消し
+function clearLines(){
+
+for(let y=0;y<boardSize;y++){
+
+let full=true
+
+for(let x=0;x<boardSize;x++){
+
+if(board[y][x]==0) full=false
+
+}
+
+if(full){
+
+for(let x=0;x<boardSize;x++){
+
+board[y][x]=0
+let cell=document.querySelector(`[data-x='${x}'][data-y='${y}']`)
+cell.classList.remove("filled")
+
+}
+
+score+=10
+updateScore()
+
+}
+
+}
+
+}
+
+function updateScore(){
+
+document.getElementById("score").innerText="Score: "+score
+
+}
+
+</script>
+
+</body>
+</html>
